@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Contact Form with Validation</title>
+  <!-- Link to external CSS -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<style>
+    /* Modern Gradient Form Styles */
+:root {
+  --primary: #6c63ff;
+  --primary-dark: #4b42c4;
+  --background: #f4f6fb;
+  --white: #ffffff;
+  --error: #e74c3c;
+  --success: #27ae60;
+  --text: #333;
+  --muted: #777;
+}
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #6c63ff, #a18cff);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+.card {
+  background: var(--white);
+  padding: 2rem;
+  border-radius: 16px;
+  box-shadow: 0px 10px 30px rgba(0, 0, 0, 0.1);
+  max-width: 500px;
+  width: 100%;
+  animation: fadeIn 0.6s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+h1 {
+  margin: 0 0 10px;
+  color: var(--primary-dark);
+  text-align: center;
+}
+
+p.lead {
+  color: var(--muted);
+  text-align: center;
+  margin-bottom: 20px;
+  font-size: 0.95rem;
+}
+
+.form-group {
+  margin-bottom: 1rem;
+}
+
+label {
+  font-weight: 600;
+  color: var(--text);
+  display: block;
+  margin-bottom: 6px;
+}
+
+input[type="text"],
+input[type="email"],
+textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  transition: border-color 0.3s, box-shadow 0.3s;
+  outline: none;
+}
+
+input:focus,
+textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 8px rgba(108, 99, 255, 0.3);
+}
+
+textarea {
+  resize: none;
+}
+
+.error {
+  color: var(--error);
+  font-size: 0.85rem;
+  margin-top: 5px;
+  min-height: 18px;
+}
+
+.success-text {
+  color: var(--success);
+  font-weight: 600;
+  text-align: center;
+  margin-top: 10px;
+}
+
+.invalid {
+  border-color: var(--error) !important;
+  box-shadow: 0 0 8px rgba(231, 76, 60, 0.2);
+}
+
+.btn {
+  width: 100%;
+  padding: 12px;
+  background: var(--primary);
+  color: var(--white);
+  border: none;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.3s, transform 0.2s;
+}
+
+.btn:hover {
+  background: var(--primary-dark);
+  transform: scale(1.02);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+#formMessage {
+  margin-top: 12px;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+</style>
+<body>
+  <div class="card" role="region" aria-labelledby="contactHeading">
+    <h1 id="contactHeading">Contact Us</h1>
+    <p class="lead">Have a question or feedback? Send us a message — client-side validation only.</p>
+
+    <form id="contactForm" novalidate>
+      <div class="form-group">
+        <label for="name">Name</label>
+        <input id="name" name="name" type="text" autocomplete="name" />
+        <small class="error" id="nameError" aria-live="polite"></small>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" />
+        <small class="error" id="emailError" aria-live="polite"></small>
+      </div>
+
+      <div class="form-group">
+        <label for="message">Message</label>
+        <textarea id="message" name="message" rows="5"></textarea>
+        <small class="error" id="messageError" aria-live="polite"></small>
+      </div>
+
+      <button class="btn" type="submit" id="submitBtn">Send Message</button>
+
+      <div id="formMessage" role="status" aria-live="polite"></div>
+    </form>
+  </div>
+
+  <!-- JavaScript for validation -->
+  <script>
+    const form = document.getElementById('contactForm');
+    const nameInput = document.getElementById('name');
+    const emailInput = document.getElementById('email');
+    const messageInput = document.getElementById('message');
+    const nameError = document.getElementById('nameError');
+    const emailError = document.getElementById('emailError');
+    const messageError = document.getElementById('messageError');
+    const formMessage = document.getElementById('formMessage');
+
+    function isValidEmail(email) {
+      const re = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
+      return re.test(email);
+    }
+
+    function clearError(inputEl, errorEl) {
+      inputEl.classList.remove('invalid');
+      errorEl.textContent = '';
+    }
+
+    function setError(inputEl, errorEl, message) {
+      inputEl.classList.add('invalid');
+      errorEl.textContent = message;
+    }
+
+    function validateAll() {
+      const name = nameInput.value.trim();
+      const email = emailInput.value.trim();
+      const message = messageInput.value.trim();
+      let valid = true;
+
+      clearError(nameInput, nameError);
+      clearError(emailInput, emailError);
+      clearError(messageInput, messageError);
+      formMessage.textContent = '';
+
+      if (!name) {
+        setError(nameInput, nameError, 'Name is required.');
+        valid = false;
+      } else if (name.length < 2) {
+        setError(nameInput, nameError, 'Please enter at least 2 characters.');
+        valid = false;
+      }
+
+      if (!email) {
+        setError(emailInput, emailError, 'Email is required.');
+        valid = false;
+      } else if (!isValidEmail(email)) {
+        setError(emailInput, emailError, 'Please enter a valid email address.');
+        valid = false;
+      }
+
+      if (!message) {
+        setError(messageInput, messageError, 'Message is required.');
+        valid = false;
+      } else if (message.length < 10) {
+        setError(messageInput, messageError, 'Message must be at least 10 characters.');
+        valid = false;
+      }
+
+      return valid;
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!validateAll()) return;
+
+      formMessage.textContent = '✅ Thank you! Your message is valid (not sent).';
+      formMessage.className = 'success-text';
+      form.reset();
+
+      setTimeout(() => {
+        formMessage.textContent = '';
+        formMessage.className = '';
+      }, 4000);
+    });
+  </script>
+</body>
+</html>
